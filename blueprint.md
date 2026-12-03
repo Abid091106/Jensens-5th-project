@@ -43,8 +43,34 @@
 - **Top 40 is decided only by the Main Track (Keenable × CREEM).** Both tools must be central.
 - **Rubric (100):** Technical 20 · Keenable+CREEM integration 20 · Business logic 20 · Creativity 20 · Demo 20.
 - ⚠️ **Check:** "Top 40 people ≈ 10–13 teams, so we need top 2 of a room of 8." This is the council's reading. Confirm with the organisers.
-- **Verda bonus:** promo code `ARCTIC-EXPRESS-2026` (€500 credits). Post a build summary in Verda's Discord for the €10k Ground Hack pool. Optional.
+- **Side tracks we are also entering:** Verda and Boat (see §3a). The main track always comes first, because it decides the train.
 - **AI-assisted coding:** allowed.
+
+---
+
+## 3a. Side tracks (Verda + Boat)
+
+**Priority order:** main-track loops first (CREEM credits + Keenable → cache), then side-track hosting, then polish. Side tracks never delay the main track.
+
+### Verda: "very technical application"
+- **Promo code:** `ARCTIC-EXPRESS-2026` (€500 credits). Prize: €10,000 pool shared by the top 3 builds using Verda.
+- **Fit:** natural. The product as it stands is a strong technical build.
+- **What runs on Verda:** the backend sweep and model job (Keenable SELECT → MHD model → rule engine → cache), or the whole backend if hosting there doesn't slow us down.
+- **Submission:** post a short build summary in Verda's Discord (architecture, what runs on Verda, demo link).
+
+### Boat: Challenge 01 "Anti-SaaS"
+- **Brief (from the opening slides):** build something absurdly technical, **the opposite of a B2B SaaS**, with **Boat sandboxes as your compute**. Judged on **technical depth (50%)** and **explanation & live demo (50%)**. Prizes: $10K / $5K / $2.5K in Boat credits, plus a year of the Boat plan. **Does not count toward the top 40.**
+- **⚠️ Fit risk:** AuroraShield is a B2B SaaS. Pitching credits, pricing or customers to the Boat panel contradicts the brief.
+- **Fix: pitch the engine, not the business.** Same codebase, different story:
+  - **Show:** the multi-scale 3D M&S picture, the MHD space-weather maths (Alfvén speed, Newell coupling), the Keenable SELECT + Time Machine evidence pipeline, the rule engine and the timeline replay.
+  - **Leave out:** CREEM, pricing and customers.
+- **Required:** compute must run in **Boat sandboxes**. Plan: each sweep runs in its own Boat sandbox, one per region (fan-out), with results written back to the cache. Without this we don't qualify for the track.
+- **Separate 2-minute "engine" pitch** for Boat (Aarav to draft once the main 90s script is done).
+
+### Hosting decision (avoid three compute platforms at once)
+1. Main track working end-to-end on the default host (Vercel).
+2. Move the sweep job to **one** of Verda or Boat as the primary compute.
+3. Add the other only if it takes **under an hour**. If not, drop that side track rather than risk the main demo.
 
 ---
 
