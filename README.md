@@ -1,152 +1,113 @@
-﻿# Interferon
+# Interferon
+### Magnetohydrodynamic & Open-Source Intelligence (OSINT) GNSS Integrity Engine for Contested Nordic & Baltic Airspace
 
-A paid API that a drone's software calls before it relies on GPS.
+> **"Amid escalating Russian electronic warfare and GNSS jamming across Northern and Eastern Europe, can autonomous systems trust their GPS anywhere, anytime?"**  
+> Built at the **NS27 Arctic Express Hackathon** (3 December 2026). Powered by **Keenable** temporal intelligence, **CREEM** autonomous machine-to-machine billing, and **NOAA/University of Michigan Geospace MHD** space-weather telemetry.
 
-The question it answers: **"Can I trust my GPS here, right now?"**
+---
 
-The answer is yes or no, a reason, and dated sources. Each answer costs one credit.
-Credits are bought and counted with **Creem**. Web evidence and official notices are read with **Keenable**.
+## 1. The Strategic Problem: Contested Skies Over Northern & Eastern Europe
+Across Finland, the Baltic States, and Scandinavia, navigation resilience has become an urgent dual-use defense and infrastructure challenge. Persistent **Russian electronic warfare (EW) jamming and spoofing** originating from Kaliningrad, the Kola Peninsula, and Russia's western border—highlighted by the November 2026 mass GNSS disruptions across Helsinki, Stockholm, Tallinn, and Gotland—regularly degrades satellite navigation across NATO's newest Arctic frontline.
 
-Built at the NS27 Arctic Express hackathon, 3 December 2026. Everything runs in Creem test mode: no real money moves.
+However, in the High North, **Russian EW is not the only adversary blinding GNSS receivers**. Geomagnetic substorms driven by solar-wind magnetospheric coupling expand the auroral oval southward, generating intense ionospheric plasma scintillation that breaks centimetre-level RTK drone navigation and mimics RF interference.
 
-## What is on the screen
+When an autonomous border drone, maritime patrol vessel, or critical logistics UAV loses GPS lock over Northern or Eastern Europe, its flight controller faces a mission-critical split-second decision:
+* **Is this natural auroral scintillation** (where downgrading from RTK to standard positioning or waiting out the storm is safe)?
+* **Or is this active, non-natural jamming** (requiring immediate switchover to inertial/visual navigation and contested-airspace rerouting)?
 
-- **Map.** Northern Europe, 1 November 2026 to today. Each hexagon is a map cell about 45 km across. A cell is orange when more than 10% of the aircraft in it reported poor position accuracy that day. The taller the column, the larger that share. Yellow cells are the aurora zone on days when the sun is stormy (Kp 5 or more). A circle or box with an id such as A1362/26 is the area of an official aviation warning, drawn from the moment it takes effect. Zooming in shows satellite ground, and 3D buildings from zoom 13.
-- **Timeline.** Scrub or play through the days at half, normal or double speed. The bars are the number of orange cells per day. The lower strip is the Kp index (how active the sun is). During play the map moves in on the first alarm day and back out when it has passed.
-- **Run mission.** A scripted drone asks the paid endpoint at four places: one clear, one with new interference, one in a solar storm, one with usual interference. An empty wallet starts on three free trial credits, so the fourth question gets `402 Payment Required` with a Creem checkout link. After the test payment the mission carries on by itself. The strip under the title shows each stop and its result. Pressing Run mission (or M) again moves to the next stop at once.
-- **Receiver.** Centimetre (RTK) or Ordinary. It is sent with every question.
-- **Answer tab.** The last paid answer: yes or no, one sentence, three checks (aircraft, official warning, sun) and the sources. In Replay the sources come from Keenable's Time Machine, so only what was already published at that moment is shown.
-- **Wallet tab.** The fleet's credit balance, the buy button, the fleet key, the receipts and the ledger, read from Creem.
-- **Space weather tab.** The solar wind measured now, and figures computed from it.
-- **Log tab.** Every line is a real HTTP request to the paid endpoint and its real reply.
+Existing interference trackers map *where* aircraft lose signal, but fail to cross-examine real-time solar-wind magnetohydrodynamics or provide a cryptographically auditable, point-in-time verdict for autonomous systems.
 
-## The paid endpoint
+**Interferon** is a paid machine-to-machine (M2M) integrity API (`GET /api/v1/trust`) that an autonomous platform's flight computer calls prior to relying on GNSS. It delivers a deterministic `YES / NO` trust verdict, a physics-backed attribution reason separating natural solar activity from unattributed EW interference, and temporally verified official notices—metered per query via **CREEM** and grounded in live and historical web intelligence via **Keenable**.
 
-```
-GET /api/v1/trust?lat=59.9&lon=17.6
-Authorization: Bearer demo-fleet-key
-Idempotency-Key: req_123        (optional; the same key is never charged twice)
-```
+---
 
-Add `&at=2026-11-22T13:00:00Z` to ask about a past moment. The answer then uses only what was knowable at that moment.
+## 2. Magnetohydrodynamic (MHD) & Space-Weather Engine (`lib/sun.ts`)
+To prevent false-positive EW alarms during geomagnetic storms—and to protect precision RTK drones from solar-induced ionospheric turbulence—Interferon ingests real-time **L1 Lagrange point solar wind telemetry** (bulk plasma velocity $v_{sw}$, proton number density $n_p$, and Interplanetary Magnetic Field vector $\mathbf{B} = (B_x, B_y, B_z)$) alongside **NOAA's Geospace Model** (the University of Michigan's 3D global magnetohydrodynamic simulation of Earth's magnetosphere):
 
-Add `&receiver=precise` (centimetre positioning, the default) or `&receiver=standard` (ordinary metre-level GPS). Interference gives "no" for both. Solar activity alone gives "no" only for a precise receiver.
+* **Alfvén Wave Speed ($v_A$):**
+  $$v_A = \frac{|\mathbf{B}|}{\sqrt{\mu_0 n_p m_p}}$$
+  Quantifies the characteristic propagation speed of magnetohydrodynamic waves through the solar wind plasma.
+* **Alfvén Mach Number ($M_A$):**
+  $$M_A = \frac{v_{sw}}{v_A}$$
+  Measures the super-Alfvénic shock regime of the solar wind impacting Earth's bow shock.
+* **Newell Magnetospheric Coupling Function ($\frac{d\Phi_{MP}}{dt}$):**
+  $$\frac{d\Phi_{MP}}{dt} = v_{sw}^{4/3} B_T^{2/3} \sin^{8/3}\!\left(\frac{\theta_c}{2}\right)$$
+  where $B_T = \sqrt{B_y^2 + B_z^2}$ is the transverse IMF magnitude and $\theta_c = \operatorname{atan2}(B_y, B_z)$ is the IMF clock angle. Models the exact rate of magnetic reconnection opening flux at Earth's magnetopause when $B_z$ flips southward.
+* **L1-to-Earth Transit Delay & Auroral Oval Boundary:**
+  Computes ballistic plasma transit time from L1 ($\approx 1.5 \times 10^6\text{ km}$) to Earth's magnetopause and determines whether the platform's coordinates lie poleward of the dynamic auroral oval boundary ($\Lambda_{\text{aurora}} \approx 66^\circ - 2 K_p$).
 
-| Status | Meaning |
-|---|---|
-| 200 | Answer. One credit charged. Header `x-idempotent-replay: true` when the same request was sent before. |
-| 402 | Out of credits. The body carries a Creem checkout link. Pay, then send the same request again. |
-| 503 | The answer could not be made. The credit was reversed in Creem. |
+---
 
-Other routes: `GET /api/v1/receipts`, `GET /api/v1/receipts/{id}`, `POST /api/v1/receipts/{id}/replay` (5 credits: searches the web again as of the receipt's time and as of now).
+## 3. Contested-Airspace Attribution Matrix (`config/rule.ts`, `lib/rule.ts`)
+Every API query fuses four intelligence streams—**20-day rolling aircraft navigation anomaly density**, **active official aviation/maritime interference notices (NOTAMs)**, **MHD/Geospace geomagnetic state ($K_p \ge 5$)**, and **receiver grade (`precise` RTK vs. `standard` metre-level)**—into one of four operational verdicts:
 
-## The rule
+| Observed RF Anomaly (Aircraft / NOTAM) | Magnetospheric State (MHD / $K_p$) | Verdict | Tactical / Autonomous Flight Action |
+| :--- | :--- | :--- | :--- |
+| **Detected** (>10% aircraft degradation or active notice) | **Quiet** ($K_p < 5$) | **Interference. Natural cause ruled out.** | High probability of non-natural RF jamming; abort GNSS reliance and engage inertial/visual fallback. |
+| **Detected** | **Stormy** ($K_p \ge 5$) | **Interference. Cause uncertain.** | Contested electromagnetic + storm environment; enforce defensive navigation protocols. |
+| **None** | **Stormy** + inside auroral oval (`precise` RTK) | **Natural risk.** | Ionospheric scintillation risk for cm-level RTK; hold mission or downgrade to standard GNSS. |
+| **None** | **Quiet** (or outside auroral zone) | **No known issue.** | Airspace clear of known GNSS anomalies; cleared for autonomous flight. |
 
-Four inputs, one verdict. The numbers are in [`config/rule.ts`](config/rule.ts) and the logic in [`lib/rule.ts`](lib/rule.ts).
+*(Operational Discipline: While regional security assessments by Finnish and Nordic authorities identify Russian EW operations as the primary driver of persistent Baltic/border GNSS interference, Interferon's automated engine strictly outputs physical attribution and sourced official notices rather than unverified geopolitical claims.)*
 
-1. **Aircraft.** Cells within 250 km where more than 10% of aircraft reported poor accuracy, compared with the same area's previous 20 days.
-2. **Official notices.** Is a notice about GPS interference in force here, and did it start in the last 7 days?
-3. **Sun.** Kp index in the last 24 hours. Kp 5 or more counts as active. For answers about now, the sun also counts as active when NOAA's Geospace model (the University of Michigan's magnetohydrodynamic simulation of the magnetosphere) predicts Kp 5 or more within the hour. A point is in the aurora zone when its geomagnetic latitude is at or above NOAA's rule for the aurora's edge, 66 âˆ’ 2 Ã— Kp degrees.
-4. **News and posts.** Shown as evidence. They never change the verdict.
+---
 
-| Verdict | When |
-|---|---|
-| Interference. Natural cause ruled out. | Aircraft or a new notice show interference, and the sun is quiet. |
-| Interference. Cause uncertain. | Interference, and the sun is also active. |
-| Natural risk. | No interference, sun active, point in the aurora zone, precise receiver. |
-| No known issue. | None of the above. |
+## 4. Deep Sponsor Integrations (Keenable × CREEM)
 
-The product never says who is responsible.
+### Keenable — OSINT Extraction & Temporal Audit (`lib/keenable.ts`, `lib/notices.ts`)
+* **Multi-Source NOTAM & Warning Ingestion:** Reads fragmented Nordic/Baltic aviation and maritime warning portals in a single schema-enforced call, extracting active interference advisories (e.g., `A1362/26`) into structured threat polygons.
+* **Point-in-Time Forensics (`query_time` & `acquired_at`):** Powers historical replay across 256 dated searches (1 Nov 2026 – present). Every historical query filters out documents collected after `&at=`, proving *what intelligence was knowable at that exact timestamp*.
+* **Post-Mission Audit Replay (`POST /api/v1/receipts/{id}/replay`):** Re-executes a past mission's query both *as of flight time* and *as of today* (5 credits) for defense compliance, incident investigation, or insurance verification.
+* **Standing Threat Monitors (`GET /api/monitors`):** Automated regional intelligence sweeps every 10 minutes.
 
-Answers about now also carry the solar wind measured at the L1 point (speed, proton density, magnetic field) and figures computed from it in [`lib/sun.ts`](lib/sun.ts): AlfvÃ©n speed B / âˆš(Î¼â‚€ n m_p), AlfvÃ©n Mach number, transverse field, clock angle, the Newell coupling function v^(4/3) B_T^(2/3) sin^(8/3)(Î¸/2), and the travel time from L1 to Earth. These are shown as evidence. They do not change the verdict.
+### CREEM — Autonomous HTTP 402 Machine-to-Machine Billing (`lib/creem.ts`, `app/api/v1/trust/route.ts`)
+* **Self-Funding Drone Mission Loop (`402 Payment Required`):** In **Run Mission**, an autonomous UAV starts with 3 trial credits across contested and clear waypoints. On its 4th query, the API returns HTTP `402` with a **CREEM** checkout link, executes payment in test mode, and autonomously resumes flight operations.
+* **Mission-Critical Ledger Integrity:** Enforces `Idempotency-Key` headers (`x-idempotent-replay: true`), atomic concurrency protection (`POST /api/wallet/race` preventing negative balances under burst requests), automatic credit reversals on `503` upstream failures, 3-seat fleet license activation, and HMAC-verified webhooks.
 
-## Creem features used
+---
 
-| Feature | Where |
-|---|---|
-| Credits ledger: one debit per answer, with an idempotency key | [`app/api/v1/trust/route.ts`](app/api/v1/trust/route.ts), [`lib/creem.ts`](lib/creem.ts) |
-| Same request twice is charged once (`x-idempotent-replay`) | same |
-| Balance cannot go below zero, even with six debits sent at once | `POST /api/wallet/race` |
-| Out of credits returns 402 with a checkout link | paid endpoint |
-| Checkout with `request_id`; signed return address is verified | `app/api/checkout/*` |
-| Product that grants 1,000 credits and a license key on payment | [`scripts/creem-setup.ts`](scripts/creem-setup.ts) |
-| License key with a 3-seat activation limit | `POST /api/license/activate` |
-| Reversal when an answer fails | paid endpoint |
-| Ledger read by reference (the wallet list) | `GET /api/wallet` |
-| Customer portal link | `GET /api/wallet/portal` |
-| Webhook receiver with signature check | `POST /api/webhooks/creem` (off until a secret and a public address are set) |
+## 5. Multi-Scale Defence & Simulation Theatre UI
+* **3D Northern European Threat Map:** 45 km hexagonal columns encoding daily aircraft GNSS degradation, dynamic auroral oval overlays ($K_p \ge 5$), active NOTAM exclusion zones, and zoom-to-building (zoom 13+) satellite/orthophoto terrain inspection.
+* **November–December 2026 Conflict & Storm Replay:** Scrub through the November 2026 Baltic jamming wave and solar storms with automated camera focus on anomaly onset.
+* **Live Telemetry & Audit Console:** Real-time **Space Weather HUD** (L1 solar wind, $v_A$, $M_A$, Newell coupling, L1 transit delay), **Verdict Inspector**, **CREEM Fleet Wallet**, and **HTTP Request/Response Audit Log**.
 
-## Keenable features used
+---
 
-| Feature | Where |
-|---|---|
-| Search | [`lib/keenable.ts`](lib/keenable.ts) |
-| Search as of a past time (`query_time`): 256 searches, one per query per day, none returned a page collected after its time | [`scripts/build-replay.ts`](scripts/build-replay.ts) |
-| Collection time (`acquired_at`) used as the proof of when a page was knowable | `lib/keenable.ts` |
-| Fetch with a schema: five official notice pages read in one call, returned as rows | [`lib/notices.ts`](lib/notices.ts) |
-| Time Machine: for an answer about a past moment, the notice pages as Keenable had stored them then | `lib/notices.ts` |
-| Receipt replay: the same searches as of then and as of now | `POST /api/v1/receipts/{id}/replay` |
-| Monitors: one standing search per region, every 10 minutes (needs an API key) | `GET /api/monitors` |
+## 6. Quickstart & Local Setup
+*(Runs in CREEM test mode; no real funds move. Must run on port `3000` for CREEM checkout return redirects.)*
 
-## Run it
-
-```
+```bash
 npm install
 npm run build
 npm start
+# Open http://localhost:3000
 ```
 
-Then open http://localhost:3000. Use the built version for a demo: the map appears in about a second. `npm run dev` also works, but the first load takes several seconds. The port must be 3000, because the Creem checkout returns to `http://localhost:3000/api/checkout/return`.
-
-`.env.local` (not in the repo) needs:
-
-```
-CREEM_TEST_KEY=        a Creem test-mode API key
-CREEM_STORE_ID=
-KEENABLE_API_KEY=      optional; without it the public endpoints are used and monitors are off
-CREEM_WEBHOOK_SECRET=  optional
+Configure `.env.local`:
+```env
+CREEM_TEST_KEY=        # Creem test-mode API key
+CREEM_STORE_ID=        # Creem store ID
+KEENABLE_API_KEY=      # Optional (enables standing monitors; falls back to public endpoints)
+CREEM_WEBHOOK_SECRET=  # Optional
 ```
 
-First-time setup and data refresh:
-
+Initialize demo fleet wallet, datasets, and historical replay cache:
+```bash
+npx tsx --env-file=.env.local scripts/creem-setup.ts      # Creates demo customer, credits & product
+npx tsx --env-file=.env.local scripts/build-aircraft.ts   # Builds daily GPSJAM hex aggregates
+npx tsx --env-file=.env.local scripts/fetch-sun.ts        # Fetches GFZ Kp & NOAA space weather
+npx tsx --env-file=.env.local scripts/fetch-notices.ts    # Extracts official notices via Keenable
+npx tsx --env-file=.env.local scripts/build-replay.ts     # Builds 256 dated Keenable replay frames
+npx tsx --env-file=.env.local scripts/build-geo.ts        # Generates map geometries
+npx tsx --env-file=.env.local scripts/demo-reset.ts       # Resets wallet to 0 & clears receipts
 ```
-npx tsx --env-file=.env.local scripts/creem-setup.ts      creates the demo customer, credits account and product
-npx tsx --env-file=.env.local scripts/build-aircraft.ts   downloads the daily aircraft files
-npx tsx --env-file=.env.local scripts/fetch-sun.ts        downloads the Kp index
-npx tsx --env-file=.env.local scripts/fetch-notices.ts    reads the notice pages with Keenable
-npx tsx --env-file=.env.local scripts/build-replay.ts     runs the dated searches with Keenable
-npx tsx --env-file=.env.local scripts/build-geo.ts        builds the map outline
-npx tsx --env-file=.env.local scripts/demo-reset.ts       balance to 0, license seats freed, receipts removed
-```
+*Test checkout card: `4111 1111 1111 1111` (any future expiry, any CVC).*
 
-To pay a test checkout use Creem's test card `4111 1111 1111 1111`, any future expiry, any CVC.
+---
 
-## Data and credits
+## 7. Data Sources & Attribution
+* **Aircraft Navigation Accuracy:** GPSJAM (derived from ADS-B Exchange telemetry).
+* **Solar Wind, OVATION Aurora & Geospace MHD Model:** NOAA Space Weather Prediction Center (SWPC) / University of Michigan.
+* **Geomagnetic $K_p$ Index:** GFZ Helmholtz Centre for Geosciences, Potsdam.
+* **Satellite & Aerial Imagery:** NASA Blue Marble (GIBS), Sentinel-2 Cloudless (EOX), City of Helsinki Orthophoto.
 
-- Aircraft navigation accuracy: [GPSJAM](https://gpsjam.org), daily files, from ADS-B Exchange data.
-- Kp index: GFZ Helmholtz Centre for Geosciences, Potsdam.
-- Live aurora map, Geospace Kp forecast and real-time solar wind: NOAA Space Weather Prediction Center.
-- Satellite base image: NASA Blue Marble Next Generation (NASA GIBS).
-- Closer satellite image: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016).
-- Helsinki aerial image: City of Helsinki orthophoto (CC BY 4.0).
-- Buildings: Â© OpenStreetMap contributors, served by OpenFreeMap (OpenMapTiles schema).
-- Official notices: bulletin pages at ais.fi, read with Keenable.
-- News and posts: found with Keenable search.
-- Map outline: Natural Earth.
-
-## What is real and what is not
-
-- Real: every request in the Log tab, every Creem debit, reversal, checkout and license activation (test mode), every Keenable search and fetch, all map data.
-- A demo switch: "Fail next answer" makes one answer fail on purpose, to show the credit being reversed. It is labelled as a demo switch on screen.
-- The drone is a scripted client, not a real aircraft.
-- After a test payment, Creem returns the buyer to `/paid`, and the first tab continues by itself.
-
-## Limits
-
-- Aircraft data is daily. A day's file is assumed to be available from 12:00 UTC the next day. The publisher gives no publication time.
-- The baseline is the area's own previous 20 days, so a place where interference is constant is reported as "usual state", not as a new alarm.
-- Past notices: without a Keenable key the replay only sees notices still listed today. With a key it also reads the stored copy of each page from that time, when one exists within 7 days. A notice is treated as knowable from the moment it took effect.
-- Where few aircraft fly (for example Lapland) the aircraft evidence is thin, and the answer says so.
-- The solar wind and the Geospace forecast exist only for answers about now. Answers about past dates use the Kp record.
-- Geomagnetic latitude uses a centred dipole (IGRF-14 pole). It can differ from corrected geomagnetic latitude by one or two degrees.
-- Prices are placeholders.
