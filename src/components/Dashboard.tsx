@@ -410,6 +410,7 @@ export default function Dashboard() {
     <div className="app">
       <div className={`sky ${terrain ? "on" : ""}`} />
       <DeckGL
+        key={terrain ? "deck-terrain" : "deck-flat"} // remount: deck.gl can't drop TerrainExtension from live layers
         effects={terrain ? [LIGHTING] : []}
         viewState={viewState}
         onViewStateChange={(e: any) => {
