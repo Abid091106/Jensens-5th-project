@@ -1,8 +1,7 @@
 # Interferon
 ### Magnetohydrodynamic & Open-Source Intelligence (OSINT) GNSS Integrity Engine for Contested Nordic & Baltic Airspace
 
-> **Amid escalating Russian electronic warfare and GNSS jamming across Northern and Eastern Europe, can autonomous systems trust their GPS anywhere, anytime?
-> **  
+> **Amid escalating Russian electronic warfare and GNSS jamming across Northern and Eastern Europe, can autonomous systems trust their GPS anywhere, anytime?**  
 > Built at the **NS27 Arctic Express Hackathon** (3 December 2026). Powered by **Keenable** temporal intelligence, **CREEM** autonomous machine-to-machine billing, and **NOAA/University of Michigan Geospace MHD** space-weather telemetry.
 
 ---
