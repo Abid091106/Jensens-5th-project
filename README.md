@@ -16,6 +16,14 @@ npm run dev            # http://localhost:3000
 
 It works with **no keys at all**: Keenable's keyless public search, NOAA's public feeds, and a no-key basemap. Tick **"Synthetic demo data"** in the left panel for clearly labelled fake data (UI work, or if venue Wi-Fi fails).
 
+## 3D terrain
+
+The map uses real 3D terrain (height exaggerated 2.5× so Fennoscandia's low relief shows), with satellite imagery, sun lighting, and the alert layers draped onto the ground. No keys are needed: tiles come through the app's own `/api/tiles/...` proxy (cached 30 days) from two sources:
+- **Elevation:** AWS Terrain Tiles (Terrarium), Registry of Open Data on AWS (Mapzen). Attribution required.
+- **Imagery:** Sentinel-2 cloudless **2016** by EOX (CC BY 4.0, commercial use allowed with attribution). The 2018+ layers are non-commercial, so they're not used.
+
+The **3D TERRAIN** chip in the top bar toggles it. If tiles can't load, the app switches to the flat dark map automatically. Terrain is parsed locally, with no runtime script download from a CDN.
+
 ## Environment variables (set in your hosting provider's secrets settings, never in code)
 
 | Variable | Needed for |
@@ -61,4 +69,4 @@ It prints the verdict and action per region, spends credits, and asks the operat
 - Keenable **SELECT** has no keyed REST endpoint (MCP or x402 only), so the backend uses search plus `/v1/fetch` with a schema for structuring.
 - The app never names who is behind interference. Cite public reporting only.
 
-Data: NOAA SWPC · Keenable · Map © OpenStreetMap contributors © CARTO
+Data: NOAA SWPC · Keenable · Terrain Tiles (AWS Open Data / Mapzen) · Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · Flat map © OpenStreetMap contributors © CARTO

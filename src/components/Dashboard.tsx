@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DeckGL from "@deck.gl/react";
-import { FlyToInterpolator, WebMercatorViewport, type MapViewState, type PickingInfo } from "@deck.gl/core";
+import { AmbientLight, DirectionalLight, FlyToInterpolator, LightingEffect, WebMercatorViewport, type MapViewState, type PickingInfo } from "@deck.gl/core";
 import { ColumnLayer, ScatterplotLayer, SolidPolygonLayer } from "@deck.gl/layers";
+import { TerrainLayer } from "@deck.gl/geo-layers";
+import { _TerrainExtension as TerrainExtension } from "@deck.gl/extensions";
+import { TerrainLoader } from "@loaders.gl/terrain";
 import Map from "react-map-gl/maplibre";
 import type { IntegrityState, RegionState, SourceRef, Verdict } from "@/lib/types";
 import { VERDICT_TEXT } from "@/lib/rules";
@@ -12,8 +15,19 @@ import { Gauge, Sparkline, Timeline } from "./widgets";
 // No-key basemap (CARTO Dark Matter, © OpenStreetMap contributors, © CARTO).
 const MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
+// 3D terrain (no keys): AWS Terrain Tiles (Terrarium) + Sentinel-2 cloudless 2016 (CC BY 4.0).
+const ELEVATION_TILES = "/api/tiles/elevation/{z}/{x}/{y}"; // proxied: AWS Terrain Tiles (Terrarium)
+const IMAGERY_TILES = "/api/tiles/imagery/{z}/{x}/{y}"; // proxied: Sentinel-2 cloudless 2016 (EOX)
+const EXAGGERATION = 2.5; // Fennoscandia is low-relief; exaggerate so the Scandes and fells read in 3D
+const TERRARIUM = { rScaler: 256 * EXAGGERATION, gScaler: 1 * EXAGGERATION, bScaler: EXAGGERATION / 256, offset: -32768 * EXAGGERATION };
+const DRAPE = new TerrainExtension();
+const LIGHTING = new LightingEffect({
+  ambient: new AmbientLight({ color: [255, 255, 255], intensity: 0.85 }),
+  sun: new DirectionalLight({ color: [255, 236, 210], intensity: 1.6, direction: [-1, -2, -1.4] }),
+});
+
 type Level = 1 | 2 | 3;
-const THEATRE: MapViewState = { longitude: 21.5, latitude: 61.6, zoom: 4.5, pitch: 50, bearing: -14 };
+const THEATRE: MapViewState = { longitude: 21.5, latitude: 61.2, zoom: 4.6, pitch: 58, bearing: -14, maxPitch: 80 } as MapViewState;
 
 // Time Machine replay presets: 21–23 Nov 2026 Baltic GNSS interference (UTC).
 const REPLAYS = [
@@ -87,6 +101,8 @@ export default function Dashboard() {
   const [newKey, setNewKey] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState(0);
+  const [terrain, setTerrain] = useState(true);
+  const terrainErrors = useRef(0);
   const orbit = useRef<number | null>(null);
   const now = useClock();
   const size = useSize();
@@ -223,16 +239,45 @@ export default function Dashboard() {
   const layers = useMemo(() => {
     if (!data) return [];
     const ringData = level === 3 ? [] : regions;
+    const drape = terrain ? { extensions: [DRAPE], terrainDrawMode: "drape" as const } : {};
+    const offset = terrain ? { extensions: [DRAPE], terrainDrawMode: "offset" as const } : {};
     return [
+      terrain &&
+        new TerrainLayer({
+          id: "terrain",
+          minZoom: 0,
+          maxZoom: 13,
+          strategy: "no-overlap",
+          elevationDecoder: TERRARIUM,
+          elevationData: ELEVATION_TILES,
+          texture: IMAGERY_TILES,
+          meshMaxError: 6,
+          // Parse tiles on the main thread: no runtime worker download from a CDN.
+          loaders: [TerrainLoader],
+          loadOptions: { terrain: { worker: false }, worker: false },
+          operation: "terrain+draw",
+          color: [40, 44, 52],
+          material: { ambient: 0.45, diffuse: 0.55, shininess: 8, specularColor: [40, 40, 40] },
+          onTileError: (err: unknown) => {
+            terrainErrors.current += 1;
+            if (terrainErrors.current <= 2) console.warn("[terrain] tile error:", err);
+            if (terrainErrors.current > 12) {
+              setTerrain(false);
+              setToast("3D terrain tiles couldn't load on this network, so the map switched to the flat view.");
+            }
+          },
+        }),
       new SolidPolygonLayer({
         id: "aurora",
         data: data.aurora_grid.filter((d) => d.value >= 2),
         getPolygon: (d: any) => [[d.lon - 0.5, d.lat - 0.5], [d.lon + 0.5, d.lat - 0.5], [d.lon + 0.5, d.lat + 0.5], [d.lon - 0.5, d.lat + 0.5]],
         getFillColor: (d: any) => {
           const t = Math.min(1, d.value / 50);
-          return [Math.round(30 + 160 * Math.max(0, t - 0.6) * 2.5), Math.round(210 - 70 * t), Math.round(150 + 80 * t), Math.round(20 + 130 * t)];
+          const a = terrain ? Math.round(45 + 170 * t) : Math.round(20 + 130 * t); // brighter over satellite imagery
+          return [Math.round(30 + 160 * Math.max(0, t - 0.6) * 2.5), Math.round(230 - 60 * t), Math.round(160 + 80 * t), a];
         },
-        updateTriggers: { getFillColor: [data.generated_at] },
+        updateTriggers: { getFillColor: [data.generated_at, terrain] },
+        ...drape,
       }),
       new ScatterplotLayer({
         id: "region-rings",
@@ -246,6 +291,7 @@ export default function Dashboard() {
         lineWidthMinPixels: 1.5,
         pickable: true,
         onClick: (i: PickingInfo<RegionState>) => i.object && goRegion(i.object),
+        ...drape,
       }),
       new ScatterplotLayer({
         id: "region-rings-inner",
@@ -256,6 +302,7 @@ export default function Dashboard() {
         filled: false,
         getLineColor: (r: RegionState) => [...rgb(r.verdict), 120],
         lineWidthMinPixels: 1,
+        ...drape,
       }),
       new ScatterplotLayer({
         id: "region-pulse",
@@ -267,6 +314,7 @@ export default function Dashboard() {
         getLineColor: (r: RegionState) => [...rgb(r.verdict), Math.round(200 * (1 - pulse))],
         lineWidthMinPixels: 2,
         updateTriggers: { getRadius: pulse, getLineColor: pulse },
+        ...drape,
       }),
       new ColumnLayer({
         id: "interference",
@@ -283,6 +331,7 @@ export default function Dashboard() {
         onClick: (i: PickingInfo<RegionState>) => i.object && goRegion(i.object),
         transitions: { getElevation: 900 },
         updateTriggers: { getElevation: [data.generated_at, asOf], getFillColor: [data.generated_at, asOf] },
+        ...offset,
       }),
       new ScatterplotLayer({
         id: "source-pins",
@@ -296,6 +345,7 @@ export default function Dashboard() {
         lineWidthMinPixels: 1,
         pickable: true,
         onClick: (i: PickingInfo<any>) => i.object && setSource(i.object),
+        ...drape,
       }),
       new ScatterplotLayer({
         id: "site-radius",
@@ -308,6 +358,7 @@ export default function Dashboard() {
         getLineColor: (s: any) => [...rgb(s.verdict), 220],
         lineWidthMinPixels: 2,
         updateTriggers: { getRadius: pulse },
+        ...drape,
       }),
       new ScatterplotLayer({
         id: "flight-sites",
@@ -321,10 +372,11 @@ export default function Dashboard() {
         lineWidthMinPixels: 1.5,
         pickable: true,
         onClick: (i: PickingInfo<any>) => i.object && goSite(i.object.id),
+        ...offset,
       }),
-    ];
+    ].filter(Boolean);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, regions, pins, level, site, asOf, pulse]);
+  }, [data, regions, pins, level, site, asOf, pulse, terrain]);
 
   // ---------- callout cards (HTML overlay, projected from map coordinates) ----------
   const callouts = useMemo(() => {
@@ -356,17 +408,19 @@ export default function Dashboard() {
 
   return (
     <div className="app">
+      <div className={`sky ${terrain ? "on" : ""}`} />
       <DeckGL
+        effects={terrain ? [LIGHTING] : []}
         viewState={viewState}
         onViewStateChange={(e: any) => {
           if (e.interactionState?.isDragging && orbit.current) { clearInterval(orbit.current); orbit.current = null; }
           setViewState(e.viewState);
         }}
-        controller={{ dragRotate: true, touchRotate: true }}
+        controller={{ dragRotate: true, touchRotate: true, maxPitch: 80 } as any}
         layers={layers}
         getTooltip={(i: PickingInfo<any>) => (i.object?.url ? { text: `${i.object.title}\n${i.object.url}`, className: "tooltip" } : null)}
       >
-        <Map mapStyle={MAP_STYLE} reuseMaps attributionControl={false} />
+        {!terrain && <Map mapStyle={MAP_STYLE} reuseMaps attributionControl={false} />}
       </DeckGL>
       <div className="vignette" />
 
@@ -404,6 +458,9 @@ export default function Dashboard() {
         </div>
         <div className="crumb-text">{level === 1 ? "Fennoscandia · Baltic" : level === 2 ? selected?.region : site?.name}</div>
         <div className="spacer" />
+        <button className={`chip toggle-chip ${terrain ? "on" : ""}`} onClick={() => { terrainErrors.current = 0; setTerrain((t) => !t); }} title="3D terrain + satellite imagery">
+          {terrain ? "3D TERRAIN ON" : "FLAT MAP"}
+        </button>
         <div className="chip"><span className={`live ${asOf ? "off" : ""}`} />{asOf ? "TIME MACHINE" : "LIVE"}</div>
         <div className="chip mono">{data ? (asOf ? asOf.slice(0, 16).replace("T", " ") + "Z" : `CACHE ${data.cache_age_s ?? 0}s`) : "—"}</div>
         <div className="chip mono">{now.toISOString().slice(11, 19)} UTC</div>
@@ -526,7 +583,14 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="footer">NOAA SWPC · Keenable · © OpenStreetMap contributors © CARTO</div>
+      <div className="footer">
+        NOAA SWPC · Keenable ·{" "}
+        {terrain ? (
+          <>Terrain Tiles (AWS Open Data / Mapzen) · <a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)</>
+        ) : (
+          <>© OpenStreetMap contributors © CARTO</>
+        )}
+      </div>
 
       {toast && (
         <div className="modal" onClick={() => setToast(null)}>

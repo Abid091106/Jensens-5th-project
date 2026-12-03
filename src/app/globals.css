@@ -23,6 +23,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .boot { display: grid; place-items: center; height: 100vh; color: var(--muted); font-family: var(--mono); letter-spacing: 0.2em; }
 
 .app { position: fixed; inset: 0; }
+.sky { position: absolute; inset: 0; background: #070708; }
+.sky.on { background: linear-gradient(180deg, #020306 0%, #070b14 22%, #142033 38%, #2a3a52 46%, #0b0d12 60%, #070708 100%); }
+.toggle-chip { cursor: pointer; color: var(--muted); font-weight: 600; }
+.toggle-chip.on { color: var(--teal); border-color: rgba(94, 234, 212, 0.4); background: rgba(94, 234, 212, 0.08); }
+.footer a { color: inherit; text-decoration: underline; }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%); }
 
 .glass { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
@@ -120,7 +125,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .tm button.on { color: var(--amber-2); border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); }
 
 .banner { position: absolute; top: 66px; left: 50%; transform: translateX(-50%); background: var(--red); color: white; font: 700 10.5px var(--mono); letter-spacing: 0.14em; padding: 4px 12px; border-radius: 6px; z-index: 5; box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
-.footer { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-size: 9px; color: rgba(255, 255, 255, 0.35); white-space: nowrap; }
+.footer { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-size: 9px; color: rgba(255, 255, 255, 0.45); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: grid; place-items: center; z-index: 10; }
 .modal .card { width: min(460px, 92vw); }
 .code { font-size: 12px; background: rgba(255, 255, 255, 0.06); padding: 9px; border-radius: 8px; word-break: break-all; }
