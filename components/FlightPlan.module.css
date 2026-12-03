@@ -1,0 +1,150 @@
+/* a slim strip: the mission's stops in a row, joined by a thin line; each stop has two short lines of text */
+.root {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* closes the strip until the next mission */
+.close {
+  margin-left: 4px;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* the joining line sits level with the dots on the first line */
+.step + .step::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  margin-top: 16px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.stop {
+  appearance: none;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  height: 46px;
+  padding: 8px 8px 0;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--fast);
+}
+
+.stop:disabled {
+  cursor: default;
+}
+
+.stop:not(:disabled):hover {
+  background: var(--control-bg);
+}
+
+/* the place and date on one line, the outcome under them */
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  line-height: 17px;
+}
+
+/* empty until the stop is answered; the height is always reserved so the strip does not jump */
+.outcome {
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-faint);
+}
+
+.outcome[data-state="ok"] {
+  color: var(--ok);
+}
+
+.outcome[data-state="warm"],
+.outcome[data-state="pay"] {
+  color: var(--warm);
+}
+
+.outcome[data-state="sun"] {
+  color: var(--sun-strong);
+}
+
+.dot {
+  flex: none;
+  margin-top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background-color 150ms ease;
+}
+
+.dot[data-state="ok"] {
+  background: var(--ok);
+}
+
+.dot[data-state="warm"] {
+  background: var(--warm);
+}
+
+.dot[data-state="sun"] {
+  background: var(--sun-strong);
+}
+
+/* needs payment: an outlined orange dot */
+.dot[data-state="pay"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--warm);
+}
+
+/* being asked right now */
+.dot[data-state="asking"] {
+  background: var(--text);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+}
+
+.name {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.stop:disabled .name {
+  color: var(--text-dim);
+}
+
+.date {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}

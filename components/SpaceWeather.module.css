@@ -1,0 +1,78 @@
+.at {
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+}
+
+.at[data-state="error"] {
+  color: var(--warm);
+}
+
+/* pairs of telemetry cells: small label, large numeral, small unit */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 20px;
+  margin-top: 10px;
+}
+
+.cell {
+  min-width: 0;
+  min-height: 74px;
+  padding: 10px 0 9px;
+  border-top: 1px solid var(--hairline);
+}
+
+.cell[data-wide="true"] {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.cell dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.cell dt i {
+  font-family: var(--font-mono);
+  font-style: normal;
+  color: var(--text);
+}
+
+.cell sub {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.cell dd {
+  margin-top: 1px;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.unit {
+  font-size: var(--fs-md);
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+
+.note {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-faint);
+}
+
+.source {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--text-faint);
+}

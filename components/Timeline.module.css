@@ -1,0 +1,260 @@
+.root {
+  --gutter: 108px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+  padding: 11px var(--pad-x) 10px;
+}
+
+/* ---------- head: play, speed, the day under the cursor, the legend ---------- */
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  margin-right: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.play {
+  justify-content: flex-start;
+}
+
+.play svg {
+  fill: currentColor;
+}
+
+.playText {
+  min-width: 36px;
+  text-align: left;
+}
+
+/* playback speed: three choices in one frame, the same height as Play */
+.speed > button {
+  min-width: 34px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+.readout b {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.sep {
+  color: var(--text-faint);
+}
+
+.aboveWord {
+  color: var(--warm);
+}
+
+/* ---------- chart ---------- */
+
+.chart {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  transition: opacity 160ms ease;
+}
+
+.root[data-live="true"] .chart {
+  opacity: 0.38;
+}
+
+.gutterBars {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding-bottom: 1px;
+}
+
+.gutterSun {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  line-height: 14px;
+}
+
+.bars {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.bar {
+  position: absolute;
+  bottom: 0;
+  background: var(--text-faint);
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.bar[data-above="true"] {
+  background: var(--warm);
+}
+
+.bar[data-future="true"] {
+  opacity: 0.42;
+}
+
+.barValue {
+  position: absolute;
+  transform: translateX(-50%);
+  padding-bottom: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--warm);
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.barValue[data-future="true"] {
+  opacity: 0.55;
+}
+
+/* the sun: one cell per day, stronger with Kp, marked from KP_ACTIVE */
+.sun {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+}
+
+.sunCell {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--bg);
+  background: var(--sun);
+  border-radius: 1px;
+}
+
+.sunCell[data-active="true"] {
+  background: var(--sun-strong);
+}
+
+.sunCell[data-empty="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.ticks {
+  grid-column: 2;
+  grid-row: 3;
+  position: relative;
+}
+
+.tick {
+  position: absolute;
+  top: 5px;
+  transform: translateX(-50%);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+/* ---------- overlay across the whole plot: cursor, scrubbing ---------- */
+
+.track {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  position: relative;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  background: var(--ok);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 5px;
+  height: 3px;
+  background: var(--ok);
+}
+
+.cursorLabel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 126px;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: #0a0b0d;
+  font-weight: 500;
+  background: var(--ok);
+  border-radius: 4px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.root[data-live="true"] .cursorLabel {
+  visibility: hidden;
+}
+
+/* ---------- the chart's one legend item, at the far end of the head ---------- */
+
+.legend {
+  flex: none;
+  padding-left: 8px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+/* a day's bar above normal */
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 1px;
+  vertical-align: -1px;
+  background: var(--warm);
+}

@@ -1,0 +1,125 @@
+.drawer {
+  position: absolute;
+  z-index: 3;
+  top: var(--gap);
+  bottom: var(--gap);
+  left: var(--gap);
+  width: min(600px, calc(100vw - var(--right-w) - 3 * var(--gap)));
+  display: flex;
+  flex-direction: column;
+  /* more solid than the other panels, because this one holds a page of text */
+  background: rgba(11, 12, 14, 0.97);
+  animation: slideIn 160ms ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 14px 12px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  margin-top: 4px;
+  color: var(--text-dim);
+}
+
+.body {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 2px 20px 16px;
+  overflow-y: auto;
+}
+
+.section {
+  margin-top: 16px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.features li {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.featureName {
+  grid-row: 1 / span 2;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.featureWhat {
+  color: var(--text);
+}
+
+.featureWhere {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.plain {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 9px;
+  color: var(--text-dim);
+}
+
+.keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.credits {
+  flex: none;
+  padding: 10px 20px 12px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-dim);
+  border-top: 1px solid var(--hairline);
+}
+
+.backtest {
+  margin-top: -6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}

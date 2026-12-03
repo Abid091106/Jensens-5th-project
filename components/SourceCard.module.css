@@ -1,0 +1,50 @@
+.root {
+  width: 400px;
+  max-width: 100%;
+  padding: var(--pad-y) var(--pad-x);
+  animation: rise 140ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.close {
+  align-self: center;
+  margin: -6px -6px -6px auto;
+}
+
+.title {
+  margin-top: 9px;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.domain {
+  margin-top: 3px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  font-size: var(--fs-sm);
+  border-top: 1px solid var(--hairline);
+}
+
+.dates dt {
+  color: var(--text-dim);
+}

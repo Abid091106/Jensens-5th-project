@@ -1,0 +1,38 @@
+/* a slim panel with two rows: a small hexagon swatch and a short label */
+.root {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  font-size: var(--fs-sm);
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--text-dim);
+  background: var(--panel);
+  border-radius: 8px;
+}
+
+.root li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* a map cell, pointy side up like the cells on the map */
+.hex {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.hex[data-tone="warm"] {
+  background: var(--warm);
+}
+
+.hex[data-tone="sun"] {
+  background: var(--sun-strong);
+}

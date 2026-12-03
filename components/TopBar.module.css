@@ -1,0 +1,64 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 18px 14px;
+}
+
+/* the one place tracked capitals remain */
+.name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.question {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+/* Live or Replay with the cursor's date and time: plain text, no box */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  transition: background-color var(--fast);
+}
+
+.clock[data-mode="live"] .dot {
+  background: var(--ok);
+}
+
+.mode {
+  min-width: 42px;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.time {
+  min-width: 158px;
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+}

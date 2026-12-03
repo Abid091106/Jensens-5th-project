@@ -1,0 +1,181 @@
+/* One screen, no page scroll. The map is the background; everything else floats over it. */
+
+.shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* The loading screen: covers everything while the data and the map load, then fades out. */
+.splash {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.splash[data-hide="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splashName {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.splashLine {
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-align: center;
+  color: var(--text);
+}
+
+.splashBar {
+  width: 360px;
+  height: 3px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--hairline);
+}
+
+.splashBar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--ok);
+  animation: splashSlide 1.1s ease-in-out infinite;
+}
+
+.splashNote {
+  font-size: 17px;
+  color: var(--text-dim);
+}
+
+@keyframes splashSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splashBar span {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/*
+  The overlay itself takes no pointer events, so the map can be dragged anywhere between
+  the panels. Each .panel switches them back on for itself.
+*/
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--right-w);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: var(--gap);
+  pointer-events: none;
+}
+
+/* the top bar, and under it the slim flight plan strip */
+.top {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+/* the source card sits just above the timeline, on the left */
+.source {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: start;
+  max-width: 100%;
+}
+
+/* the map's key sits just above the timeline, at the timeline's right edge */
+.mapKey {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  max-width: 100%;
+}
+
+.bottom {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* head, bars, sun strip and dates; the key is on the map, not in this panel */
+.timeline {
+  height: clamp(156px, 20vh, 184px);
+}
+
+.status {
+  padding: var(--pad-y) var(--pad-x);
+  color: var(--text);
+}
+
+/* the data credit: one line; the full text is in its title and in the drawer */
+.credits {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 5px 12px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  border-radius: 8px;
+}
+
+/* right column: one panel, the full height of the screen */
+.right {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  min-height: 0;
+}
+
+.right > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}

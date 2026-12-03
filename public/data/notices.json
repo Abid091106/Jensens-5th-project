@@ -1,0 +1,149 @@
+{
+  "fetched_at": "2026-12-03T13:00:56.928Z",
+  "pages": [
+    {
+      "url": "https://www.ais.fi/bulletins/efinen.htm",
+      "country": "Finland",
+      "ok": true
+    },
+    {
+      "url": "https://www.ais.fi/bulletins/esaavfrs.htm",
+      "country": "Sweden",
+      "ok": true
+    },
+    {
+      "url": "https://www.ais.fi/bulletins/eettvfr.htm",
+      "country": "Estonia",
+      "ok": true
+    },
+    {
+      "url": "https://www.ais.fi/bulletins/evrrvfr.htm",
+      "country": "Latvia",
+      "ok": true
+    },
+    {
+      "url": "https://www.ais.fi/bulletins/eyvlvfr.htm",
+      "country": "Lithuania",
+      "ok": true
+    }
+  ],
+  "notices": [
+    {
+      "id": "A3339/26",
+      "country": "Estonia",
+      "valid_from": "2026-11-13T09:50:00Z",
+      "valid_to": "2027-02-13T23:59:00Z",
+      "text": "PRECAUTION - GNSS SIGNAL INTERFERENCE AND/OR SPOOFING CAN BE EXPECTED IN TALLINN FIR. AIRCREW ARE ASKED TO INFORM AN ATC OF ANY GNSS INTERFERENCE OR SPOOFING DETECTED.",
+      "source_url": "https://www.ais.fi/bulletins/eettvfr.htm",
+      "bbox": [
+        21.5,
+        57.5,
+        28.3,
+        59.8
+      ]
+    },
+    {
+      "id": "A3399/26",
+      "country": "Estonia",
+      "valid_from": "2026-11-24T06:00:00Z",
+      "valid_to": "2026-12-11T14:00:00Z",
+      "text": "GPS/GNSS SIGNAL UNRELIABLE AND MAY BE UNAVAILABLE WITHIN 5KM RADIUS CENTRED ON 574816N 0271724E FROM SFC UP TO FL165. SCHEDULE: NOV 24-27 30 0600-1400, DEC 01-04 07-11 0600-1400",
+      "source_url": "https://www.ais.fi/bulletins/eettvfr.htm",
+      "lat": 57.80444,
+      "lon": 27.29,
+      "radius_km": 5
+    },
+    {
+      "id": "A3403/26",
+      "country": "Estonia",
+      "valid_from": "2026-11-24T06:00:00Z",
+      "valid_to": "2026-12-11T14:00:00Z",
+      "text": "GPS/GNSS SIGNAL UNRELIABLE AND MAY BE UNAVAILABLE WITHIN 5KM RADIUS CENTRED ON 574838N 0265607E FROM SFC UP TO FL165. SCHEDULE: NOV 24-27 30 0600-1400, DEC 01-04 07-11 0600-1400",
+      "source_url": "https://www.ais.fi/bulletins/eettvfr.htm",
+      "lat": 57.81056,
+      "lon": 26.93528,
+      "radius_km": 5
+    },
+    {
+      "id": "A6035/26",
+      "country": "Finland",
+      "valid_from": "2026-10-22T06:47:00Z",
+      "valid_to": "2027-01-22T07:00:00Z",
+      "text": "GNSS SIGNAL INTERFERENCE CAN BE EXPECTED IN HELSINKI FIR. AIR CREW ARE ASKED TO INFORM ATC OF GNSS INTERFERENCE DETECTED. ADDN INFO AVBL ON OPERATIONS IN THE EVENT OF GNSS OUTAGE. REF AIC A012/2025",
+      "source_url": "https://www.ais.fi/bulletins/efinen.htm",
+      "bbox": [
+        19,
+        59.5,
+        31.6,
+        70.1
+      ]
+    },
+    {
+      "id": "A5957/26",
+      "country": "Latvia",
+      "valid_from": "2026-10-20T09:35:00Z",
+      "valid_to": "2027-01-20T12:00:00Z",
+      "text": "PRECAUTION GNSS SIGNAL INTERFERENCE CAN BE EXPECTED AND MAY RESULT IN UNRELIABLE OR UNAVAILABLE GPS SIGNALS WITHIN RIGA FIR. CONVENTIONAL NAV AIDS AVAILABLE AND MAY BE USED AS RECOMMENDED IN EASA SIB 2022-02R3 POSSIBLE OPERATIONAL IMPACTS INCLUDE, BUT ARE NOT LIMITED TO: - PBN PROCEDURES: DISRUPTION OR UNAVAILABILITY USING GNSS FOR RNAV5, RNAV1, RNP1 AND RNP APPROACHES, - CPDLC: LOSS OF CONNECTIVITY OR TIME STAMP ERROR. FLIGHT CREWS ARE ADVISED TO EXERCISE EXTREME CAUTION AND TO REPORT GNSS INTERFERENCE TO THE APPROPRIATE ATS UNIT. RADAR CONTROL SERVICE, VOICE COMMUNICATION AND CONVENTIONAL NAV AIDS FOR RNAV5, RNAV1 AND APPROACHES NOT AFFECTED.",
+      "source_url": "https://www.ais.fi/bulletins/evrrvfr.htm",
+      "bbox": [
+        20.9,
+        55.6,
+        28.3,
+        58.1
+      ]
+    },
+    {
+      "id": "A7412/26",
+      "country": "Lithuania",
+      "valid_from": "2026-10-29T13:41:00Z",
+      "valid_to": "2027-02-01T23:59:00Z",
+      "text": "PRECAUTION-GNSS SIGNAL JAMMING AND SPOOFING CAN BE EXPECTED IN VILNIUS FIR MOSTLY IN WESTERN AND SOUTHERN PARTS. CONVENTIONAL NAV AIDS AVAILABLE AND MAY BE USED AS RECOMENDED IN EASA SIB 2022-02R4. AIR CREW ARE ASKED TO INFORM AN ATC OF ANY GNSS INTERFERENCE DETECTED",
+      "source_url": "https://www.ais.fi/bulletins/eyvlvfr.htm",
+      "bbox": [
+        20.9,
+        53.9,
+        26.9,
+        56.5
+      ]
+    },
+    {
+      "id": "A7617/26",
+      "country": "Lithuania",
+      "valid_from": "2026-11-10T00:00:00Z",
+      "valid_to": "2027-03-27T23:59:00Z",
+      "text": "IN CASE OF ANY GNSS INTERFERENCE DETECTED DURING THE APPROACH PHASE, AIR CREW ARE ASKED TO INFORM ATC. VECTORS WILL BE PROVIDED TO COMPLETE THE APPROACH",
+      "source_url": "https://www.ais.fi/bulletins/eyvlvfr.htm",
+      "bbox": [
+        20.9,
+        53.9,
+        26.9,
+        56.5
+      ]
+    },
+    {
+      "id": "B3316/26",
+      "country": "Sweden",
+      "valid_from": "2026-10-07T08:42:00Z",
+      "valid_to": "2027-01-07T10:00:00Z",
+      "text": "GNSS INTERRUPTIONS ARE POSSIBLE WITHIN THE CTR AND TMA, VECTORING IS AVAIABLE UPON FLIGHT CREW REQUEST. POSSIBLE GPS SIGNAL JAMMING AND/OR SPOOFING HAS BEEN REPORTED.",
+      "source_url": "https://www.ais.fi/bulletins/esaavfrs.htm",
+      "bbox": [
+        10.9,
+        55.2,
+        24.2,
+        69.1
+      ]
+    },
+    {
+      "id": "A1362/26",
+      "country": "Sweden",
+      "valid_from": "2026-11-22T12:34:00Z",
+      "valid_to": "2026-12-31T15:00:00Z",
+      "text": "GNSS AREA-WIDE OPERATIONS AFFECTED. POSSIBLE GPS SIGNAL JAMMING AND/OR SPOOFING HAS BEEN REPORTED, PSN 600621N 0170327E RADIUS 95NM.",
+      "source_url": "https://www.ais.fi/bulletins/esaavfrs.htm",
+      "lat": 60.10583,
+      "lon": 17.0575,
+      "radius_km": 175.94
+    }
+  ]
+}

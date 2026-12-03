@@ -1,0 +1,207 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* where, when and with which receiver */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+  font-size: var(--fs-md);
+  color: var(--text-dim);
+}
+
+.meta :global(.spinner) {
+  margin-right: 8px;
+}
+
+.body {
+  transition: opacity 160ms ease;
+}
+
+.body[data-pending="true"] {
+  opacity: 0.45;
+}
+
+.empty {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+/* ---------- the answer ---------- */
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mark {
+  flex: none;
+  min-width: 52px;
+  margin-top: 2px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #0a0b0d;
+  background: var(--bad);
+  border-radius: 5px;
+}
+
+.mark[data-yes="true"] {
+  background: var(--ok);
+}
+
+.verdict {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.summary {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* ---------- evidence as short rows: label left, one value and one clause right ---------- */
+
+.rows {
+  margin-top: 16px;
+}
+
+/* a long result wraps under its label, kept to the right */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 12px;
+  min-height: 34px;
+  padding: 6px 0;
+  line-height: 22px;
+  border-top: 1px solid var(--hairline);
+}
+
+.rowLabel {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* status dot: mint is fine, orange is a finding, amber is the sun, grey is nothing to report */
+.status {
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  transition: background-color 150ms ease;
+}
+
+.status[data-tone="ok"] {
+  background: var(--ok);
+}
+
+.status[data-tone="warm"] {
+  background: var(--warm);
+}
+
+.status[data-tone="sun"] {
+  background: var(--sun-strong);
+}
+
+.rowValue {
+  margin-left: auto;
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.num {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  transition: color 150ms ease;
+}
+
+.num[data-tone="warm"] {
+  color: var(--warm);
+}
+
+.num[data-tone="sun"] {
+  color: var(--sun-strong);
+}
+
+.unit,
+.note {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* ---------- sources: quoted titles ---------- */
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 0 12px;
+  animation: reveal 150ms ease-out;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.sources li {
+  overflow-wrap: anywhere;
+}
+
+.sourceSub {
+  margin-top: 1px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.dot {
+  color: var(--text-faint);
+}
+
+/* ---------- receipt: one small mono line ---------- */
+
+.receipt {
+  padding-top: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-top: 1px solid var(--hairline);
+}
+
+.repeat {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: var(--ok);
+}
+
+.rows :global(.disc) > summary {
+  height: 34px;
+}
