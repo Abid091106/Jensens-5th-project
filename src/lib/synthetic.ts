@@ -40,7 +40,14 @@ export function syntheticState(asOf: string | null): IntegrityState {
       sources:
         sev === "NONE"
           ? []
-          : [{ type: "news" as const, title: `SYNTHETIC example report: ${r.name}`, url: "https://example.com/synthetic", snippet: "Synthetic placeholder. Not a real report.", retrieved_at: new Date().toISOString() }],
+          : Array.from({ length: sev === "SEVERE" ? 3 : 2 }, (_, k) => ({
+              type: (k === 0 ? "NOTAM" : "news") as "NOTAM" | "news",
+              title: `SYNTHETIC example report ${k + 1}: ${r.name}`,
+              url: `https://example.com/synthetic/${r.id}/${k}`,
+              snippet: "Synthetic placeholder. Not a real report.",
+              published_at: new Date(Date.now() - (6 + k * 17 + r.name.length) * 3600_000).toISOString(),
+              retrieved_at: new Date().toISOString(),
+            })),
     };
   });
   const byId = Object.fromEntries(regions.map((r) => [r.id, r]));
@@ -61,6 +68,11 @@ export function syntheticState(asOf: string | null): IntegrityState {
       newell_coupling: newellCoupling(sw.v, sw.by, sw.bz),
       kp: sw.kp,
       risk_proxy_label: "σφ risk proxy (estimated from aurora strength), not a measurement",
+      history: {
+        speed: Array.from({ length: 40 }, (_, i) => Math.round(480 + 40 * Math.sin(i / 5) + i)),
+        bz: Array.from({ length: 40 }, (_, i) => +(-3 - 5 * Math.sin(i / 7) + (i > 30 ? -3 : 0)).toFixed(1)),
+        kp: Array.from({ length: 40 }, (_, i) => +(3.3 + i / 20 + 0.4 * Math.sin(i / 4)).toFixed(2)),
+      },
       ok: true,
     },
     aurora_grid: aurora,

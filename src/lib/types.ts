@@ -52,6 +52,8 @@ export interface SpaceWeather {
   newell_coupling: number | null;
   kp: number | null;
   risk_proxy_label: string;
+  /** Recent history for sparklines (oldest first, ~40 points each). */
+  history: { speed: number[]; bz: number[]; kp: number[] };
   ok: boolean;
   error?: string;
 }
