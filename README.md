@@ -24,6 +24,15 @@ The map uses real 3D terrain (height exaggerated 2.5× so Fennoscandia's low rel
 
 The **3D TERRAIN** chip in the top bar toggles it. If tiles can't load, the app switches to the flat dark map automatically. Terrain is parsed locally, with no runtime script download from a CDN.
 
+## Views
+
+1. **Orbit:** Earth from space (deck.gl GlobeView) with atmosphere glow, aurora and alert markers, rotating towards Fennoscandia. Press **Descend to theatre**.
+2. **Theatre:** 3D terrain of Finland and the Baltic, with callout cards, alert columns and pulsing rings.
+3. **Corridor:** one region with its Keenable source pins.
+4. **Flight site:** 3D city buildings (OpenFreeMap, no key), a **placeholder** 5-waypoint survey route with a moving drone, and a GO / HOLD / REROUTE flight decision from the rule.
+
+The whole map is colour-graded (desaturated, higher contrast).
+
 ## Environment variables (set in your hosting provider's secrets settings, never in code)
 
 | Variable | Needed for |
@@ -69,4 +78,4 @@ It prints the verdict and action per region, spends credits, and asks the operat
 - Keenable **SELECT** has no keyed REST endpoint (MCP or x402 only), so the backend uses search plus `/v1/fetch` with a schema for structuring.
 - The app never names who is behind interference. Cite public reporting only.
 
-Data: NOAA SWPC · Keenable · Terrain Tiles (AWS Open Data / Mapzen) · Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · Flat map © OpenStreetMap contributors © CARTO
+Data: NOAA SWPC · Keenable · Terrain Tiles (AWS Open Data / Mapzen) · Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · Buildings: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors · Flat map © OpenStreetMap contributors © CARTO

@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DeckGL from "@deck.gl/react";
-import { AmbientLight, DirectionalLight, FlyToInterpolator, LightingEffect, WebMercatorViewport, type MapViewState, type PickingInfo } from "@deck.gl/core";
-import { ColumnLayer, ScatterplotLayer, SolidPolygonLayer } from "@deck.gl/layers";
-import { TerrainLayer } from "@deck.gl/geo-layers";
+import { AmbientLight, DirectionalLight, FlyToInterpolator, LightingEffect, PostProcessEffect, WebMercatorViewport, type MapViewState, type PickingInfo } from "@deck.gl/core";
+import { ColumnLayer, PathLayer, ScatterplotLayer, SolidPolygonLayer, TextLayer } from "@deck.gl/layers";
+import { MVTLayer, TerrainLayer } from "@deck.gl/geo-layers";
+import { MVTLoader } from "@loaders.gl/mvt";
+import { brightnessContrast, hueSaturation } from "@luma.gl/effects";
+import Orbit from "./Orbit";
 import { _TerrainExtension as TerrainExtension } from "@deck.gl/extensions";
 import { TerrainLoader } from "@loaders.gl/terrain";
 import Map from "react-map-gl/maplibre";
@@ -26,7 +29,33 @@ const LIGHTING = new LightingEffect({
   sun: new DirectionalLight({ color: [255, 236, 210], intensity: 1.6, direction: [-1, -2, -1.4] }),
 });
 
-type Level = 1 | 2 | 3;
+// Cinematic colour grade: desaturated, slightly crushed, higher contrast.
+const GRADE = [
+  new PostProcessEffect(hueSaturation as any, { saturation: -0.32 }),
+  new PostProcessEffect(brightnessContrast as any, { brightness: -0.04, contrast: 0.16 }),
+];
+// 3D buildings: OpenFreeMap vector tiles (OpenMapTiles schema, no key).
+const BUILDINGS_TILEJSON = "https://tiles.openfreemap.org/planet";
+
+/** PLACEHOLDER survey route around a flight site (metres east/north of launch). */
+const ROUTE_M: [number, number][] = [[0, 0], [650, 420], [1150, -150], [620, -760], [-280, -520], [0, 0]];
+function routeFor(lon: number, lat: number, alt = 120): [number, number, number][] {
+  const mLat = 1 / 111320, mLon = 1 / (111320 * Math.cos((lat * Math.PI) / 180));
+  return ROUTE_M.map(([e, n]) => [lon + e * mLon, lat + n * mLat, alt]);
+}
+function along(path: [number, number, number][], t: number): [number, number, number] {
+  const seg = path.length - 1, f = t * seg, i = Math.min(seg - 1, Math.floor(f)), u = f - i;
+  const a = path[i], b = path[i + 1];
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2]];
+}
+const DECISION: Record<Verdict, { word: string; color: string }> = {
+  SUSPECTED_EW_JAMMING: { word: "REROUTE", color: "#ef4444" },
+  MIXED: { word: "HOLD", color: "#eab308" },
+  NATURAL_RISK: { word: "HOLD · RTK", color: "#f97316" },
+  NO_KNOWN_ISSUES: { word: "GO", color: "#22c55e" },
+};
+
+type Level = 0 | 1 | 2 | 3;
 const THEATRE: MapViewState = { longitude: 21.5, latitude: 61.2, zoom: 4.6, pitch: 58, bearing: -14, maxPitch: 80 } as MapViewState;
 
 // Time Machine replay presets: 21–23 Nov 2026 Baltic GNSS interference (UTC).
@@ -91,7 +120,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [synthetic, setSynthetic] = useState(false);
   const [asOf, setAsOf] = useState<string | null>(null);
-  const [level, setLevel] = useState<Level>(1);
+  const [level, setLevel] = useState<Level>(0);
+  const [droneT, setDroneT] = useState(0);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [siteId, setSiteId] = useState<string | null>(null);
   const [source, setSource] = useState<(SourceRef & { region: string }) | null>(null);
@@ -136,7 +166,7 @@ export default function Dashboard() {
 
   // Pulse animation for alert rings.
   useEffect(() => {
-    const t = setInterval(() => setPulse((p) => (p + 0.025) % 1), 50);
+    const t = setInterval(() => { setPulse((p) => (p + 0.025) % 1); setDroneT((d) => (d + 0.0022) % 1); }, 50);
     return () => clearInterval(t);
   }, []);
 
@@ -187,7 +217,15 @@ export default function Dashboard() {
   }, []);
   const zoomBy = (dz: number) => setViewState((v) => ({ ...v, zoom: (v.zoom ?? 4) + dz, transitionDuration: 300 } as MapViewState));
 
-  const goTheatre = () => { setLevel(1); setRegionId(null); setSiteId(null); setSource(null); fly(THEATRE); };
+  const goTheatre = () => {
+    const fromOrbit = level === 0;
+    setLevel(1); setRegionId(null); setSiteId(null); setSource(null);
+    if (fromOrbit) {
+      setViewState({ longitude: 23, latitude: 56, zoom: 2.4, pitch: 0, bearing: 0, maxPitch: 80 } as MapViewState);
+      setTimeout(() => fly(THEATRE, 3200), 60);
+    } else fly(THEATRE);
+  };
+  const goOrbit = () => { setLevel(0); setRegionId(null); setSiteId(null); setSource(null); };
   const goRegion = (r: RegionState) => {
     setLevel(2); setRegionId(r.id); setSiteId(null); setSource(null);
     const zoom = r.id === "aland" ? 7.6 : r.id === "lapland" || r.id === "eastern-baltic" ? 6.2 : 6.8;
@@ -197,14 +235,14 @@ export default function Dashboard() {
     const s = data?.flight_sites.find((f) => f.id === id);
     if (!s) return;
     setLevel(3); setSiteId(id); setRegionId(s.region_id); setSource(null);
-    fly({ longitude: s.lon, latitude: s.lat, zoom: 11, pitch: 70, bearing: 20 }, 3000);
+    fly({ longitude: s.lon + 0.004, latitude: s.lat - 0.004, zoom: 14.4, pitch: 66, bearing: 25 }, 3400);
   };
 
   useEffect(() => {
     if (level !== 3) return;
     const start = setTimeout(() => {
-      orbit.current = window.setInterval(() => setViewState((v) => ({ ...v, bearing: (v.bearing ?? 0) + 0.15, transitionDuration: 0 })), 40);
-    }, 3200);
+      orbit.current = window.setInterval(() => setViewState((v) => ({ ...v, bearing: (v.bearing ?? 0) + 0.06, transitionDuration: 0 })), 40);
+    }, 3600);
     return () => { clearTimeout(start); if (orbit.current) clearInterval(orbit.current); orbit.current = null; };
   }, [level, siteId]);
 
@@ -364,7 +402,7 @@ export default function Dashboard() {
         id: "flight-sites",
         data: data.flight_sites,
         getPosition: (s: any) => [s.lon, s.lat],
-        getRadius: level === 3 ? 350 : 5000,
+        getRadius: level === 3 ? 18 : 5000,
         radiusMinPixels: 5,
         getFillColor: [245, 158, 11, 255],
         getLineColor: [255, 255, 255, 255],
@@ -374,13 +412,50 @@ export default function Dashboard() {
         onClick: (i: PickingInfo<any>) => i.object && goSite(i.object.id),
         ...offset,
       }),
+      // 3D city at flight-site level (OpenFreeMap buildings, grey like a city model).
+      level === 3 &&
+        new MVTLayer({
+          id: "buildings",
+          data: BUILDINGS_TILEJSON,
+          minZoom: 13,
+          maxZoom: 14,
+          loaders: [MVTLoader],
+          loadOptions: { mvt: { layers: ["building"], worker: false }, worker: false },
+          binary: false,
+          extruded: true,
+          filled: true,
+          stroked: false,
+          getElevation: (f: any) => Math.max(4, Number(f.properties?.render_height ?? 8)),
+          getFillColor: (f: any) => {
+            const h = Number(f.properties?.render_height ?? 8);
+            const g = Math.min(215, 125 + h * 1.5);
+            return [g, g + 4, g + 10, 245];
+          },
+          material: { ambient: 0.55, diffuse: 0.7, shininess: 24 },
+          ...offset,
+        }),
+      ...(level === 3 && site
+        ? (() => {
+            const path = routeFor(site.lon, site.lat);
+            const drone = along(path, droneT);
+            const wps = path.slice(1, -1).map((p, i) => ({ position: p, label: `WP${i + 1}` }));
+            return [
+              new PathLayer({ id: "route-glow", data: [{ path }], getPath: (d: any) => d.path, getColor: [245, 158, 11, 70], getWidth: 14, widthUnits: "pixels", ...offset }),
+              new PathLayer({ id: "route", data: [{ path }], getPath: (d: any) => d.path, getColor: [251, 191, 36, 255], getWidth: 2.5, widthUnits: "pixels", getDashArray: [6, 4], ...offset }),
+              new ScatterplotLayer({ id: "waypoints", data: wps, getPosition: (d: any) => d.position, getRadius: 7, radiusUnits: "pixels", stroked: true, getFillColor: [12, 12, 14, 230], getLineColor: [251, 191, 36, 255], lineWidthMinPixels: 2, ...offset }),
+              new TextLayer({ id: "wp-labels", data: wps, getPosition: (d: any) => d.position, getText: (d: any) => d.label, getSize: 11, getColor: [253, 230, 138, 255], getPixelOffset: [0, -16], fontFamily: "ui-monospace, monospace", fontWeight: 700, background: true, getBackgroundColor: [10, 10, 12, 190], backgroundPadding: [4, 2], ...offset }),
+              new ScatterplotLayer({ id: "drone-halo", data: [{ p: drone }], getPosition: (d: any) => d.p, getRadius: 22 + 10 * pulse, radiusUnits: "pixels", filled: false, stroked: true, getLineColor: [94, 234, 212, Math.round(220 * (1 - pulse))], lineWidthMinPixels: 2, updateTriggers: { getRadius: pulse, getLineColor: pulse }, ...offset }),
+              new ScatterplotLayer({ id: "drone", data: [{ p: drone }], getPosition: (d: any) => d.p, getRadius: 7, radiusUnits: "pixels", getFillColor: [94, 234, 212, 255], stroked: true, getLineColor: [255, 255, 255, 255], lineWidthMinPixels: 2, updateTriggers: { getPosition: droneT }, ...offset }),
+            ];
+          })()
+        : []),
     ].filter(Boolean);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, regions, pins, level, site, asOf, pulse, terrain]);
+  }, [data, regions, pins, level, site, asOf, pulse, terrain, droneT]);
 
   // ---------- callout cards (HTML overlay, projected from map coordinates) ----------
   const callouts = useMemo(() => {
-    if (!data) return [];
+    if (!data || level === 0) return [];
     const vp = new WebMercatorViewport({ ...viewState, width: size.w, height: size.h });
     const items =
       level === 3 && site
@@ -409,9 +484,12 @@ export default function Dashboard() {
   return (
     <div className="app">
       <div className={`sky ${terrain ? "on" : ""}`} />
+      {level === 0 ? (
+        <Orbit data={data} pulse={pulse} />
+      ) : (
       <DeckGL
         key={terrain ? "deck-terrain" : "deck-flat"} // remount: deck.gl can't drop TerrainExtension from live layers
-        effects={terrain ? [LIGHTING] : []}
+        effects={terrain ? [LIGHTING, ...GRADE] : GRADE}
         viewState={viewState}
         onViewStateChange={(e: any) => {
           if (e.interactionState?.isDragging && orbit.current) { clearInterval(orbit.current); orbit.current = null; }
@@ -423,6 +501,7 @@ export default function Dashboard() {
       >
         {!terrain && <Map mapStyle={MAP_STYLE} reuseMaps attributionControl={false} />}
       </DeckGL>
+      )}
       <div className="vignette" />
 
       {/* Callout cards with leader lines */}
@@ -448,16 +527,22 @@ export default function Dashboard() {
       ))}
 
       {isSynthetic && <div className="banner">SYNTHETIC DEMO DATA · NOT REAL</div>}
+      {level === 0 && (
+        <button className="descend" onClick={goTheatre}>
+          <span>DESCEND TO THEATRE</span><b>▾</b>
+        </button>
+      )}
 
       {/* Top bar */}
       <div className="glass topbar">
         <div className="brand"><span className="logo" />AURORA<b>SHIELD</b></div>
         <div className="seg">
+          <button className={level === 0 ? "on" : ""} onClick={goOrbit}>ORBIT</button>
           <button className={level === 1 ? "on" : ""} onClick={goTheatre}>THEATRE</button>
           <button className={level === 2 ? "on" : ""} onClick={() => focus && goRegion(focus)} disabled={!regions.length}>CORRIDOR</button>
           <button className={level === 3 ? "on" : ""} onClick={() => goSite(siteId ?? data?.flight_sites[0]?.id ?? "")} disabled={!data}>FLIGHT SITE</button>
         </div>
-        <div className="crumb-text">{level === 1 ? "Fennoscandia · Baltic" : level === 2 ? selected?.region : site?.name}</div>
+        <div className="crumb-text">{level === 0 ? "Low Earth orbit" : level === 1 ? "Fennoscandia · Baltic" : level === 2 ? selected?.region : site?.name}</div>
         <div className="spacer" />
         <button className={`chip toggle-chip ${terrain ? "on" : ""}`} onClick={() => { terrainErrors.current = 0; setTerrain((t) => !t); }} title="3D terrain + satellite imagery">
           {terrain ? "3D TERRAIN ON" : "FLAT MAP"}
@@ -504,7 +589,7 @@ export default function Dashboard() {
       </div>
 
       {/* Map controls */}
-      <div className="mapctl">
+      <div className="mapctl" style={{ display: level === 0 ? "none" : undefined }}>
         <button onClick={() => zoomBy(0.7)} title="Zoom in">+</button>
         <button onClick={() => zoomBy(-0.7)} title="Zoom out">−</button>
         <button onClick={goTheatre} title="Back to theatre">⌖</button>
@@ -531,6 +616,18 @@ export default function Dashboard() {
             </div>
           )}
           {focus?.data_coverage === "LOW" && <div className="fine">Sparse aircraft data here: no reports is not proof of no interference.</div>}
+          {level === 3 && site && (
+            <div className="decision">
+              <div>
+                <div className="fine" style={{ marginTop: 0, letterSpacing: "0.12em" }}>FLIGHT DECISION</div>
+                <div className="decision-word" style={{ color: DECISION[site.verdict].color, textShadow: `0 0 18px ${DECISION[site.verdict].color}` }}>{DECISION[site.verdict].word}</div>
+              </div>
+              <div className="decision-kv mono">
+                <span>ROUTE</span><b>5 WP · PLACEHOLDER</b>
+                <span>DRONE</span><b>{Math.round(droneT * 100)}% · 120 m AGL</b>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="glass card grow">
@@ -586,6 +683,7 @@ export default function Dashboard() {
 
       <div className="footer">
         NOAA SWPC · Keenable ·{" "}
+        {level === 3 && <>OpenFreeMap © OpenMapTiles © OpenStreetMap contributors · </>}
         {terrain ? (
           <>Terrain Tiles (AWS Open Data / Mapzen) · <a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)</>
         ) : (
